@@ -249,7 +249,7 @@ function initMapChart(stats) {
         .sort((a, b) => b.value[2] - a.value[2]);
     
     // 获取最大值用于大小和颜色映射
-    const maxValue = Math.max(...cityData.map(d => d.value[2]));
+    const maxValue = Math.max(...(cityData.map(d => d.value[2]).concat([1]))); // 避免空数据报错
     
     // 显示加载提示
     chart.showLoading({
@@ -258,10 +258,17 @@ function initMapChart(stats) {
         textColor: '#333',
         maskColor: 'rgba(255, 255, 255, 0.8)'
     });
+
+    // ========== 核心修改：替换为GitHub可访问的地图数据源 ==========
+    // 使用 GitHub 镜像的中国地图 GeoJSON（解决跨域问题）
+    const mapJsonUrl = 'https://cdn.jsdelivr.net/gh/echarts-maps/echarts-china-maps@master/json/china.json';
     
-    // 从阿里云DataV加载真实的中国地图GeoJSON
-    fetch('./china.json')
-        .then(response => response.json())
+    // 备用方案：如果CDN加载失败，使用ECharts内置简化地图
+    fetch(mapJsonUrl)
+        .then(response => {
+            if (!response.ok) throw new Error('CDN加载失败');
+            return response.json();
+        })
         .then(chinaJson => {
             chart.hideLoading();
             echarts.registerMap('china', chinaJson);
@@ -388,17 +395,36 @@ function initMapChart(stats) {
         .catch(error => {
             console.error('地图加载失败:', error);
             chart.hideLoading();
+            
+            // 降级方案：不加载地图，直接显示城市列表
             chart.setOption({
                 title: {
-                    text: '地图加载失败\n请检查网络连接后刷新页面',
+                    text: '城市问卷分布',
                     left: 'center',
-                    top: 'center',
-                    textStyle: {
-                        color: '#999',
-                        fontSize: 16,
-                        lineHeight: 30
+                    top: 10,
+                    textStyle: { fontSize: 16, color: '#333' }
+                },
+                tooltip: { trigger: 'item' },
+                xAxis: {
+                    type: 'category',
+                    data: cityData.map(item => item.name),
+                    axisLabel: { rotate: 45, fontSize: 10 }
+                },
+                yAxis: { type: 'value', name: '问卷数量' },
+                series: [{
+                    type: 'bar',
+                    data: cityData.map(item => ({
+                        name: item.name,
+                        value: item.value[2]
+                    })),
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#667eea' },
+                            { offset: 1, color: '#764ba2' }
+                        ])
                     }
-                }
+                }],
+                grid: { bottom: 80, left: 50, right: 20, top: 50 }
             });
         });
 }
@@ -416,7 +442,6 @@ function initScreenTimeChart() {
     const screenTimeLabels = ['0-6小时', '8小时', '12-16小时', '16小时以上'];
     
     // 屏幕使用时长与年龄的关联数据（基于CSV统计）
- 
     const screenTimeData = {
         '0-6小时': [1, 9, 4, 22, 1],      
         '8小时': [1, 25, 13, 11, 0],
