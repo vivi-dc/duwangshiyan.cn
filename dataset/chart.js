@@ -260,7 +260,7 @@ function initMapChart(stats) {
     });
     
     // 从阿里云DataV加载真实的中国地图GeoJSON
-    fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+    fetch('china.json')
         .then(response => response.json())
         .then(chinaJson => {
             chart.hideLoading();
