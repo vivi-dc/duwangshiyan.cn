@@ -261,7 +261,7 @@ function initMapChart(stats) {
 
     // ========== 核心修改：替换为GitHub可访问的地图数据源 ==========
     // 使用 GitHub 镜像的中国地图 GeoJSON（解决跨域问题）
-    const mapJsonUrl = 'https://cdn.jsdelivr.net/gh/echarts-maps/echarts-china-maps@master/json/china.json';
+    const mapJsonUrl = 'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json';
     
     // 备用方案：如果CDN加载失败，使用ECharts内置简化地图
     fetch(mapJsonUrl)
